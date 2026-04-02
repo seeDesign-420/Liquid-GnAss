@@ -11,6 +11,7 @@ import { PixelizeEffect } from './pixelize.js';
 import { DerivativeEffect } from './derivative.js';
 import { RgbToHslEffect } from './rgb_to_hsl.js';
 import { HslToRgbEffect } from './hsl_to_rgb.js';
+import { LiquidGlassEffect } from './liquid_glass.js';
 
 // We do in this way because I've not found another way to store our preferences in a dictionnary
 // while calling `gettext` on it while in preferences. Not so pretty, but works.
@@ -34,7 +35,8 @@ export function get_effects_groups(_ = _ => "") {
                 "noise",
                 "color",
                 "rgb_to_hsl",
-                "hsl_to_rgb"
+                "hsl_to_rgb",
+                "liquid_glass"
             ]
         },
         shape_effects: {
@@ -355,6 +357,205 @@ export function get_supported_effects(_ = () => "") {
                     name: _("Bottom corners"),
                     description: _("Whether or not to round the bottom corners."),
                     type: "boolean"
+                }
+            }
+        },
+
+        liquid_glass: {
+            class: LiquidGlassEffect,
+            name: _("Liquid Glass"),
+            description: _("Backdrop-ported liquid glass effect with hemispherical refraction, spectral dispersion, directional highlights, and EV-based color grading."),
+            is_advanced: false,
+            editable_params: {
+                refraction_amount: {
+                    name: _("Refraction"),
+                    description: _("Convex lens warp magnitude. Higher values create stronger warping of the backdrop."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                refraction_height: {
+                    name: _("Refraction Coverage"),
+                    description: _("Fraction of the surface covered by refraction. 1.0 = full surface, 0.5 = outer half only."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                depth_effect: {
+                    name: _("Depth Effect"),
+                    description: _("Center-biased warp that adds a 3D dome feel on top of edge refraction."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                aberration: {
+                    name: _("Chromatic Aberration"),
+                    description: _("Spectral dispersion strength. At Full quality, produces 7-sample rainbow fringing."),
+                    type: "float",
+                    min: 0.,
+                    max: 0.05,
+                    increment: 0.001,
+                    big_increment: 0.005,
+                    digits: 3
+                },
+                bevel_intensity: {
+                    name: _("Highlight Intensity"),
+                    description: _("Brightness of the directional edge highlight."),
+                    type: "float",
+                    min: 0.,
+                    max: 2.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                bevel_width: {
+                    name: _("Highlight Width"),
+                    description: _("Width of the directional highlight rim in pixels."),
+                    type: "float",
+                    min: 0.,
+                    max: 20.,
+                    increment: 0.1,
+                    big_increment: 1.0,
+                    digits: 1
+                },
+                light_angle: {
+                    name: _("Light Angle"),
+                    description: _("Direction of the edge highlight in radians (0=right, π/2=top, π=left, 3π/2=bottom)."),
+                    type: "float",
+                    min: 0.,
+                    max: 6.2832,
+                    increment: 0.1,
+                    big_increment: 0.785,
+                    digits: 2
+                },
+                highlight_falloff: {
+                    name: _("Highlight Falloff"),
+                    description: _("How concentrated the highlight is. Higher values create sharper, thinner highlights."),
+                    type: "float",
+                    min: 0.5,
+                    max: 10.,
+                    increment: 0.1,
+                    big_increment: 1.0,
+                    digits: 1
+                },
+                outline_intensity: {
+                    name: _("Outline Intensity"),
+                    description: _("Opacity of the glass edge outline. Set to 0 to disable."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                outline_width: {
+                    name: _("Outline Width"),
+                    description: _("Thickness of the glass edge outline in pixels."),
+                    type: "float",
+                    min: 0.,
+                    max: 5.,
+                    increment: 0.1,
+                    big_increment: 0.5,
+                    digits: 1
+                },
+                noise: {
+                    name: _("Noise"),
+                    description: _("Amount of frosted grain noise."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                lightness: {
+                    name: _("Exposure (EV)"),
+                    description: _("EV-based exposure adjustment. Negative = darker, positive = brighter."),
+                    type: "float",
+                    min: -2.,
+                    max: 2.,
+                    increment: 0.05,
+                    big_increment: 0.5,
+                    digits: 2
+                },
+                gamma: {
+                    name: _("Gamma"),
+                    description: _("Gamma correction. Values below 1.0 brighten shadows, above 1.0 darken midtones."),
+                    type: "float",
+                    min: 0.1,
+                    max: 3.,
+                    increment: 0.05,
+                    big_increment: 0.5,
+                    digits: 2
+                },
+                corner_radius: {
+                    name: _("Corner Radius"),
+                    description: _("SDF rounded rect corner radius for the glass shape."),
+                    type: "float",
+                    min: 0.,
+                    max: 50.,
+                    increment: 1.0,
+                    big_increment: 5.,
+                    digits: 0
+                },
+                tint_r: {
+                    name: _("Tint Red"),
+                    description: _("Red channel of the surface tint."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                tint_g: {
+                    name: _("Tint Green"),
+                    description: _("Green channel of the surface tint."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                tint_b: {
+                    name: _("Tint Blue"),
+                    description: _("Blue channel of the surface tint."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                tint_opacity: {
+                    name: _("Tint Opacity"),
+                    description: _("Blend strength of the surface tint."),
+                    type: "float",
+                    min: 0.,
+                    max: 1.,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                quality: {
+                    name: _("Quality"),
+                    description: _("Quality tier: 0=Lite (color only), 1=Standard (refraction+noise+highlight), 2=Full (7-sample spectral CA)."),
+                    type: "float",
+                    min: 0.,
+                    max: 2.,
+                    increment: 1.,
+                    big_increment: 1.,
+                    digits: 0
                 }
             }
         }

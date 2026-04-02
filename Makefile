@@ -1,4 +1,4 @@
-NAME = blur-my-shell
+NAME = liquid-glass-shell
 UUID = $(NAME)@aunetx
 VM_PATH = ~/Projects/shared/extensions
 
@@ -18,7 +18,7 @@ build: clean
 			--extra-source=./preferences \
 			--extra-source=./dbus \
 			--podir=../po \
-			--schema=../schemas/org.gnome.shell.extensions.$(NAME).gschema.xml \
+			--schema=../schemas/org.gnome.shell.extensions.blur-my-shell.gschema.xml \
 			-o ../build
 
 
